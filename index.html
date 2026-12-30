@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Trade Calculator</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#172033;background:#f4f6fa}
+*{box-sizing:border-box}body{margin:0;padding:28px 16px}.wrap{max-width:980px;margin:auto}
+header{margin-bottom:22px}h1{margin:0 0 7px;font-size:clamp(25px,4vw,36px)}p{color:#5d687b;line-height:1.5;margin:0}
+.tag{display:inline-block;margin-top:12px;background:#e8eefb;color:#294a83;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:650}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel{background:white;border:1px solid #e1e6ef;border-radius:16px;padding:20px;box-shadow:0 3px 14px #1827440a}
+h2{font-size:18px;margin:0 0 16px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+label{display:block;font-size:13px;font-weight:650;color:#38445a;margin-bottom:6px}
+input,select{width:100%;padding:11px 12px;border:1px solid #ccd4e1;border-radius:9px;font:inherit;background:#fff;color:#172033}
+input:focus,select:focus{outline:2px solid #9db8f5;border-color:#587ec8}
+.hint{font-size:11px;color:#788397;margin-top:5px}.wide{grid-column:1/-1}
+.results{display:grid;gap:10px}.result{padding:13px 14px;background:#f6f8fc;border-radius:10px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.result span{font-size:13px;color:#566176}.result strong{font-size:17px;font-variant-numeric:tabular-nums;text-align:right}
+.result.primary{background:#eaf1ff}.result.primary strong{font-size:22px;color:#204a9a}
+.note{font-size:12px;color:#687488;margin-top:15px;line-height:1.55}.actions{display:flex;gap:10px;margin-top:15px;flex-wrap:wrap}
+button{border:0;border-radius:9px;padding:10px 14px;font-weight:650;cursor:pointer;background:#e9edf5;color:#25334b}button:hover{filter:brightness(.97)}
+footer{font-size:12px;color:#7a8495;margin-top:18px;text-align:center}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.fields{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.fields{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Open Trade Calculator</h1>
+<p>Оценка на себестойността при внос — първа работеща версия.</p>
+<span class="tag">MVP · Версия 0.1 · Изчисленията са ориентировъчни</span>
+</header>
+<div class="grid">
+<section class="panel">
+<h2>1. Данни за пратката</h2>
+<div class="fields">
+<div><label for="currency">Валута</label><select id="currency"><option value="EUR">EUR (€)</option><option value="USD">USD ($)</option><option value="BGN">BGN (лв.)</option><option value="TRY">TRY (₺)</option></select></div>
+<div><label for="qty">Количество (бр./кг.)</label><input id="qty" type="number" min="0" step="any" value="1000"></div>
+<div><label for="goods">Стойност на стоката</label><input id="goods" type="number" min="0" step="any" value="5000"></div>
+<div><label for="freight">Транспорт</label><input id="freight" type="number" min="0" step="any" value="800"></div>
+<div><label for="insurance">Застраховка</label><input id="insurance" type="number" min="0" step="any" value="50"></div>
+<div><label for="other">Други разходи до местоназначението</label><input id="other" type="number" min="0" step="any" value="150"></div>
+<div><label for="duty">Мито (%)</label><input id="duty" type="number" min="0" step="any" value="5"></div>
+<div><label for="vat">ДДС при внос (%)</label><input id="vat" type="number" min="0" step="any" value="20"></div>
+</div>
+<div class="actions"><button id="reset" type="button">Възстанови примерните данни</button></div>
+</section>
+<section class="panel">
+<h2>2. Резултат</h2>
+<div class="results" aria-live="polite">
+<div class="result"><span>Митническа стойност (ориентировъчно)</span><strong id="customs">—</strong></div>
+<div class="result"><span>Начислено мито</span><strong id="dutyValue">—</strong></div>
+<div class="result"><span>Основа за изчисление на ДДС*</span><strong id="vatBase">—</strong></div>
+<div class="result"><span>ДДС при внос</span><strong id="vatValue">—</strong></div>
+<div class="result primary"><span>Обща сума с ДДС</span><strong id="cashTotal">—</strong></div>
+<div class="result"><span>Себестойност без възстановим ДДС</span><strong id="netTotal">—</strong></div>
+<div class="result"><span>Себестойност на единица без ДДС</span><strong id="unit">—</strong></div>
+</div>
+<p class="note">* В тази опростена версия основата за ДДС е митническата стойност + митото + въведените други разходи. Реалната основа зависи от приложимите правила, маршрута и документите. „Обща сума с ДДС“ показва паричния разход при вноса; „себестойност без възстановим ДДС“ приема, че ДДС е изцяло възстановим. Ако нямате право на данъчен кредит, използвайте общата сума с ДДС като ориентир.</p>
+</section>
+</div>
+<footer>Open-source проект · MIT License · Проверявайте митническите и данъчните ставки преди реална сделка.</footer>
+</div>
+<script>
+const ids=["qty","goods","freight","insurance","other","duty","vat","currency"];
+const el=id=>document.getElementById(id);
+const num=id=>Math.max(0,Number(el(id).value)||0);
+const fmt=n=>new Intl.NumberFormat("bg-BG",{style:"currency",currency:el("currency").value,minimumFractionDigits:2,maximumFractionDigits:2}).format(Number.isFinite(n)?n:0);
+function calculate(){
+ const qty=num("qty"), goods=num("goods"), freight=num("freight"), insurance=num("insurance"), other=num("other");
+ const customs=goods+freight+insurance;
+ const duty=customs*num("duty")/100;
+ const vatBase=customs+duty+other;
+ const vat=vatBase*num("vat")/100;
+ const total=customs+other+duty+vat;
+ const net=customs+other+duty;
+ const values={customs,dutyValue:duty,vatBase,vatValue:vat,cashTotal:total,netTotal:net,unit:qty>0?net/qty:0};
+ for(const [id,value] of Object.entries(values)) el(id).textContent=fmt(value);
+}
+ids.forEach(id=>el(id).addEventListener("input",calculate));
+el("reset").addEventListener("click",()=>{const v={qty:1000,goods:5000,freight:800,insurance:50,other:150,duty:5,vat:20,currency:"EUR"};for(const [k,x] of Object.entries(v))el(k).value=x;calculate()});
+calculate();
+</script>
+</body>
+</html>
