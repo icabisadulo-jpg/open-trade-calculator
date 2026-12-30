@@ -2,7 +2,7 @@
 
 A free, open-source tool designed to help small businesses and independent traders estimate the costs and profitability of international shipments.
 
-> **Project status: Early development.** Version 0.1 is a simple landed-cost estimate. It is not a customs declaration or tax calculator.
+> **Project status: Early development.** Version 0.3 is a simple landed-cost estimate. It is not a customs declaration or tax calculator.
 
 ## Current version
 
