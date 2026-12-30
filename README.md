@@ -6,15 +6,11 @@ A free, open-source tool designed to help small businesses and independent trade
 
 ## Current version
 
-The first MVP (`index.html`) lets you enter:
-- goods value
-- freight and insurance
-- other costs to destination
-- customs duty rate
-- import VAT rate
-- quantity
+Version 0.2 (`index.html`) lets you enter goods value, freight to the EU border, freight after the border, insurance, other costs, duty rate, import VAT rate, quantity and selling price per unit (excl. VAT).
 
-It calculates an indicative customs value, duty, VAT base, import VAT, total cash amount including VAT, estimated cost excluding recoverable VAT, and cost per unit.
+It calculates customs value, duty, import VAT, total cash amount, net cost, cost per unit, profit and margin. Decimal commas and points are both accepted.
+
+The currency selector (EUR, USD, TRY) does not convert amounts.
 
 ## Run it
 
@@ -22,12 +18,12 @@ Open `index.html` in a modern web browser. No installation or server is required
 
 ## Important calculation assumptions
 
-This first version uses a simplified model:
-- Indicative customs value = goods value + freight + insurance.
-- Duty = indicative customs value × duty rate.
-- Indicative VAT base = customs value + duty + other entered costs.
-- Import VAT = indicative VAT base × VAT rate.
-- Net estimated cost assumes import VAT is fully recoverable.
+This version uses a simplified model:
+- Customs value = goods + freight and insurance to the EU border.
+- Duty = customs value × duty rate.
+- Import VAT base = customs value + duty + freight after the border + other costs.
+- Import VAT = VAT base × VAT rate.
+- Net cost and profit assume import VAT is fully recoverable.
 
 Actual customs value, VAT base, rates, fees and tax recovery depend on the countries, goods, customs procedure, transport route and applicable law. Verify all inputs with customs/tax authorities or a qualified professional before relying on the result.
 
@@ -35,7 +31,7 @@ Actual customs value, VAT base, rates, fees and tax recovery depend on the count
 
 1. Validate the calculation model with real-world examples.
 2. Add separate cost categories and clearer tax-base controls.
-3. Add supplier comparison and profit/margin calculations.
+3. Add supplier comparison.
 4. Add Bulgarian, English and Turkish interfaces.
 5. Add automated tests and documentation.
 
